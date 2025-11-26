@@ -4,7 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Dashboard CRM</title>
+    
+    <!-- ✅ TAMBAHKAN: Title dinamis -->
+    <title>{{ isset($profile) && $profile ? $profile->app_name : 'Dashboard CRM' }}</title>
+    
+    <!-- ✅ TAMBAHKAN: Favicon dinamis dengan ID -->
+    @if(isset($profile) && $profile && $profile->favicon_path)
+        <link id="dynamic-favicon" rel="icon" type="image/x-icon" href="{{ asset('storage/' . $profile->favicon_path) }}">
+    @else
+        <link id="dynamic-favicon" rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    @endif
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -56,11 +66,10 @@
 
     <x-dashboard.toast />
 
-     
-
     <script src="{{ asset('js/geo-chart.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    
     @if(session('error'))
     <script>
         Swal.fire({
@@ -74,5 +83,35 @@
         });
     </script>
     @endif
+    
+    <!-- ✅ TAMBAHKAN: Global function untuk update logo/favicon -->
+    <script>
+        // Fungsi global untuk update logo dan favicon dari halaman mana saja
+        window.updateNavbarAssets = function(logoPath, faviconPath) {
+            // Update Logo di Navbar
+            if (logoPath) {
+                const navbarLogo = document.getElementById('navbar-logo');
+                if (navbarLogo) {
+                    navbarLogo.src = `/storage/${logoPath}`;
+                }
+            }
+            
+            // Update Favicon di Browser Tab
+            if (faviconPath) {
+                let favicon = document.getElementById('dynamic-favicon');
+                if (favicon) {
+                    favicon.href = `/storage/${faviconPath}`;
+                } else {
+                    // Buat elemen favicon baru jika belum ada
+                    favicon = document.createElement('link');
+                    favicon.id = 'dynamic-favicon';
+                    favicon.rel = 'icon';
+                    favicon.type = 'image/x-icon';
+                    favicon.href = `/storage/${faviconPath}`;
+                    document.head.appendChild(favicon);
+                }
+            }
+        };
+    </script>
 </body>
 </html>

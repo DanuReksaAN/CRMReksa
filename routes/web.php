@@ -17,6 +17,8 @@ use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\SalesPerformanceController;
 use App\Http\Controllers\PipelineController;
 use App\http\Controllers\SalesVisitTrendController;
+use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\ProfileController;
 
 // ==========================
 // Public Routes (Login / Logout / Password Reset)
@@ -41,6 +43,11 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+// ==========================
+// PUBLIC ANNOUNCEMENT PAGE (No Auth Required)
+// ==========================
+Route::get('/public-announcements', [AnnouncementController::class, 'index'])->name('announcements.public');
 
 // ==========================
 // CASCADE DROPDOWN ROUTES
@@ -147,8 +154,6 @@ Route::middleware(['auth', 'permission'])->group(function () {
     // ==========================
     Route::get('/pipeline', [PipelineController::class, 'index'])->name('pipeline');
     Route::get('/pipeline/search', [PipelineController::class, 'search'])->name('pipeline.search');
-
-    // ROUTES UNTUK DETAIL (TAMBAHKAN INI)
     Route::get('/pipeline/lead/{id}', [PipelineController::class, 'showLead'])->name('pipeline.lead.show');
     Route::get('/pipeline/visit/{id}', [PipelineController::class, 'showVisit'])->name('pipeline.visit.show');
     Route::get('/pipeline/penawaran/{id}', [PipelineController::class, 'showPenawaran'])->name('pipeline.penawaran.show');
@@ -176,12 +181,30 @@ Route::middleware(['auth', 'permission'])->group(function () {
     Route::get('/roles/search', [RoleController::class, 'search'])->name('roles.search');
     Route::get('/menus/search', [MenuController::class, 'search'])->name('menus.search');
 
+
+     // ==========================
+    // Profile Management API
+    // ==========================
+    Route::prefix('profiles')->name('profiles.')->group(function () {
+        Route::get('/', [ProfileController::class, 'getProfiles'])->name('index');
+        Route::get('/api/profile/latest', [ProfileController::class, 'getLatest']);
+        Route::post('/', [ProfileController::class, 'store'])->name('store');
+        Route::get('/{id}', [ProfileController::class, 'show'])->name('show');
+        Route::put('/{id}', [ProfileController::class, 'update'])->name('update');
+        Route::delete('/{id}', [ProfileController::class, 'destroy'])->name('destroy');
+        Route::post('/reset', [ProfileController::class, 'reset'])->name('reset');
+        Route::get('/stats', [ProfileController::class, 'stats'])->name('stats');
+    });
+
     // ==========================
     // Settings Pages
     // ==========================
     Route::get('/user', [UserController::class, 'index'])->name('user');
     Route::get('/role', [RoleController::class, 'index'])->name('role'); 
     Route::get('/menu', [MenuController::class, 'index'])->name('menu');
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
+
+
 
     // ==========================
     // CRUD - Users
@@ -243,8 +266,21 @@ Route::middleware(['auth', 'permission'])->group(function () {
     // ===================================
     // VISIT TREND ROUTES
     // ===================================
-    // Get visit trend data with period filter
-    Route::get('/api/visit-trend', [SalesVisitTrendController::class, 'getVisitTrend'])
-        ->name('api.visit.trend');
+    Route::get('/api/visit-trend', [SalesVisitTrendController::class, 'getVisitTrend'])->name('api.visit.trend');
+
+    // ===================================
+    // ANNOUNCEMENT MANAGEMENT
+    // ===================================
+    Route::get('/announcement', [AnnouncementController::class, 'indexManagement'])->name('announcement');
+    
+    // API Routes untuk Announcement (Letakkan sebelum route dengan parameter)
+    Route::prefix('api/announcements')->name('announcements.api.')->group(function () {
+        Route::get('/list', [AnnouncementController::class, 'getList'])->name('list');
+        Route::post('/', [AnnouncementController::class, 'storeApi'])->name('store');
+        Route::get('/{id}', [AnnouncementController::class, 'getOne'])->name('show');
+        Route::put('/{id}', [AnnouncementController::class, 'updateApi'])->name('update');
+        Route::delete('/{id}', [AnnouncementController::class, 'destroyApi'])->name('destroy');
+    });
+
 
 });

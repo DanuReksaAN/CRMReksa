@@ -2,9 +2,19 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    
+    <!-- ✅ TAMBAHKAN: Favicon dinamis -->
+    @if(isset($profile) && $profile && $profile->favicon_path)
+        <link id="dynamic-favicon" rel="icon" type="image/x-icon" href="{{ asset('storage/' . $profile->favicon_path) }}">
+    @else
+        <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    @endif
+    
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Inotal Partners - Public</title>
+    
+    <!-- ✅ TAMBAHKAN: Title dinamis -->
+    <title>{{ isset($profile) && $profile ? $profile->company_name . ' - Public' : 'Inotal Partners - Public' }}</title>
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.min.js"></script>
     <style>
@@ -24,12 +34,10 @@
             max-height: 90vh;
         }
         
-        /* Animasi hover */
         .transition-all {
             transition: all 0.3s ease;
         }
         
-        /* Gradient untuk region cards */
         .bg-gradient-region {
             background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
         }
@@ -37,7 +45,7 @@
 </head>
 <body class="bg-gray-50">
     
-    <x-publics.nav />
+    <x-dashboard.nav />
 
     <main>
         @yield('content')
