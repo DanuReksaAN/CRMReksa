@@ -2,9 +2,9 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\PasswordResetController; 
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\RoleController; 
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\SalesController;
 use App\Http\Controllers\CompanyChartController;
@@ -16,9 +16,10 @@ use App\Http\Controllers\PicController;
 use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\SalesPerformanceController;
 use App\Http\Controllers\PipelineController;
-use App\http\Controllers\SalesVisitTrendController;
+use App\Http\Controllers\SalesVisitTrendController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\UserNotificationController;
 
 // ==========================
 // Public Routes (Login / Logout / Password Reset)
@@ -26,28 +27,29 @@ use App\Http\Controllers\ProfileController;
 Route::middleware('guest')->group(function () {
     Route::get('/', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.process');
-    
+
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotPasswordForm'])
         ->name('password.request');
-    
+
     Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLinkEmail'])
         ->name('password.email');
-    
+
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetPasswordForm'])
         ->name('password.reset');
-    
+
     Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])
         ->name('password.update');
+
+    // ==========================
+    // ✅ FIX: PUBLIC ANNOUNCEMENT PAGES UNTUK GUEST
+    // ==========================
+    Route::get('/pengumuman', [AnnouncementController::class, 'publicIndex'])->name('announcements.public.index');
+    Route::get('/pengumuman/{id}', [AnnouncementController::class, 'publicShow'])->name('announcements.public.show');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
-
-// ==========================
-// PUBLIC ANNOUNCEMENT PAGE (No Auth Required)
-// ==========================
-Route::get('/public-announcements', [AnnouncementController::class, 'index'])->name('announcements.public');
 
 // ==========================
 // CASCADE DROPDOWN ROUTES
@@ -65,12 +67,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/pics/store-pic-ajax', [PicController::class, 'storePICAjax']);
 });
 
-
 // ==========================
 // Protected Routes (Login + Permission)
 // ==========================
 Route::middleware(['auth', 'permission'])->group(function () {
-
     // ==========================
     // Dashboard
     // ==========================
@@ -87,7 +87,7 @@ Route::middleware(['auth', 'permission'])->group(function () {
     Route::get('/company/get-companies-dropdown', [CompanyController::class, 'getCompaniesForDropdown']);
     Route::get('/company/{id}/pics', [CompanyController::class, 'getCompanyPics']);
     Route::get('/company/{id}', [CompanyController::class, 'show'])->name('company.show');
-    
+
     // ==========================
     // Customer Management
     // ==========================
@@ -181,8 +181,7 @@ Route::middleware(['auth', 'permission'])->group(function () {
     Route::get('/roles/search', [RoleController::class, 'search'])->name('roles.search');
     Route::get('/menus/search', [MenuController::class, 'search'])->name('menus.search');
 
-
-     // ==========================
+    // ==========================
     // Profile Management API
     // ==========================
     Route::prefix('profiles')->name('profiles.')->group(function () {
@@ -200,11 +199,9 @@ Route::middleware(['auth', 'permission'])->group(function () {
     // Settings Pages
     // ==========================
     Route::get('/user', [UserController::class, 'index'])->name('user');
-    Route::get('/role', [RoleController::class, 'index'])->name('role'); 
+    Route::get('/role', [RoleController::class, 'index'])->name('role');
     Route::get('/menu', [MenuController::class, 'index'])->name('menu');
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
-
-
 
     // ==========================
     // CRUD - Users
@@ -273,14 +270,60 @@ Route::middleware(['auth', 'permission'])->group(function () {
     // ===================================
     Route::get('/announcement', [AnnouncementController::class, 'indexManagement'])->name('announcement');
     
-    // API Routes untuk Announcement (Letakkan sebelum route dengan parameter)
+    // ✅ FIX: PUBLIC ANNOUNCEMENT UNTUK USER LOGIN (BEDA DARI GUEST)
+    Route::get('/public-announcements', [AnnouncementController::class, 'publicAnnouncements'])
+        ->name('announcements.public.internal');
+
+    // ✅ FIX: API Routes untuk Announcement
     Route::prefix('api/announcements')->name('announcements.api.')->group(function () {
         Route::get('/list', [AnnouncementController::class, 'getList'])->name('list');
+        Route::get('/unread-count', [AnnouncementController::class, 'getUnreadCount'])->name('unread-count');
+        Route::get('/user-announcements', [AnnouncementController::class, 'getUserAnnouncements'])->name('user-announcements');
         Route::post('/', [AnnouncementController::class, 'storeApi'])->name('store');
         Route::get('/{id}', [AnnouncementController::class, 'getOne'])->name('show');
         Route::put('/{id}', [AnnouncementController::class, 'updateApi'])->name('update');
         Route::delete('/{id}', [AnnouncementController::class, 'destroyApi'])->name('destroy');
     });
 
+    // ==========================
+    // USER NOTIFICATIONS API
+    // ==========================
+    Route::prefix('api/notifications')->name('notifications.')->group(function () {
+        Route::get('/unread-count', [UserNotificationController::class, 'getUnreadCount'])
+            ->name('unread-count');
+        Route::get('/user', [UserNotificationController::class, 'getUserNotifications'])
+            ->name('user');
+        Route::post('/mark-read', [UserNotificationController::class, 'markAsRead'])
+            ->name('mark-read');
+        Route::delete('/clear-read', [UserNotificationController::class, 'clearReadNotifications'])
+            ->name('clear-read');
+        Route::delete('/{id}', [UserNotificationController::class, 'destroy'])
+            ->name('destroy');
+        Route::post('/', [UserNotificationController::class, 'store'])
+            ->middleware('can:manage_notifications')
+            ->name('store');
+    });
+});
 
+// ==========================
+// ✅ FIX: API ROUTES (UNTUK AJAX) - DIPINDAH KE SINI UNTUK HINDARI CONFLICT
+// ==========================
+Route::middleware('auth')->group(function () {
+    // ✅ API untuk users announcement - DIPINDAH DARI ATAS
+    Route::get('/api/users/for-announcement', [UserController::class, 'getUsersForAnnouncement'])
+        ->name('users.for-announcement');
+    
+    // ✅ Get all users for announcement selection
+    Route::get('/users/get-all', [UserController::class, 'getAllUsers'])->name('users.get-all');
+    
+    // ✅ API FALLBACK untuk announcement users (jika dibutuhkan)
+    Route::get('/api/announcements/get-users', [AnnouncementController::class, 'getAnnouncementUsers'])
+        ->name('announcements.get-users');
+});
+
+// ==========================
+// Fallback Route (404)
+// ==========================
+Route::fallback(function () {
+    return response()->view('components.widget.widget', [], );
 });

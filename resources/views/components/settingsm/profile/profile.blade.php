@@ -623,7 +623,7 @@
             }
         });
 
-// Fungsi untuk update logo dan favicon di navbar
+        // Fungsi untuk update logo dan favicon di navbar
 function updateNavbarAssets(logoPath, faviconPath) {
     // Update Logo di Navbar
     if (logoPath) {
@@ -787,7 +787,6 @@ document.getElementById('companyFavicon').addEventListener('change', function(e)
         reader.readAsDataURL(file);
     }
 });
-</script>
-
+    </script>
 </body>
 </html>

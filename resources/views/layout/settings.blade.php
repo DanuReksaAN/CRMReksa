@@ -37,7 +37,7 @@
     
     <div>
         <!-- Stats Cards -->
-        <x-settingsm.kpi />
+        
     </div>
         
     <main>

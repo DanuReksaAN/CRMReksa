@@ -25,6 +25,7 @@
         <x-dashboard.kpi.folreminder />
         <x-dashboard.kpi.komunikasi />
         <x-dashboard.chart.performawilayah />
+         <x-dashboard.kpi.pengumuman  />
     </div>
 
     <!-- Aktivitas Terbaru & Quick Actions -->
@@ -59,6 +60,7 @@
 
 @push('head')
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script src="{{ asset('js/notifikasi.js') }}"></script>
 @endpush
 
 @endsection
